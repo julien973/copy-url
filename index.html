@@ -8,7 +8,7 @@
     <style id="kiana-theme-2026">
       *{box-sizing:border-box}
       html{background:#05070f;color-scheme:dark}
-      body{
+      body.night{
         margin:0;min-height:100vh;min-height:100svh;padding:24px;
         display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
         text-align:center;color:#93a5c4;
@@ -41,9 +41,37 @@
       @media (prefers-reduced-motion:reduce){
         #copyButton{transition:none}
       }
+
+      /* kiana-daynight-2026 · Jour clair + bascule (ajout jour/nuit) */
+      html:has(body.day){background:#eef6fb;color-scheme:light}
+      body.day{
+        margin:0;min-height:100vh;min-height:100svh;padding:24px;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+        text-align:center;color:#475569;
+        font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+        font-size:16px;line-height:1.6;
+        background:
+          radial-gradient(ellipse 70% 45% at 18% 0%,rgba(56,189,248,.22),transparent 62%),
+          radial-gradient(ellipse 60% 42% at 88% 12%,rgba(167,139,250,.20),transparent 62%),
+          radial-gradient(ellipse 60% 42% at 50% 112%,rgba(52,211,153,.12),transparent 62%),
+          linear-gradient(165deg,#f5fafe 0%,#eaf3fa 52%,#eef0fb 100%);
+      }
+      body.day ::selection{background:rgba(56,189,248,.35);color:#0f2a52}
+      #themeToggle{
+        position:fixed;top:16px;right:16px;z-index:10;cursor:pointer;
+        font:inherit;font-size:15px;font-weight:700;padding:9px 16px;min-height:44px;
+        border-radius:999px;border:1px solid rgba(140,190,255,.45);
+        background:rgba(13,22,40,.55);color:#dbe7fb;backdrop-filter:blur(10px);
+        transition:transform .18s ease,background .18s ease,color .18s ease;
+      }
+      #themeToggle:hover{transform:translateY(-1px)}
+      #themeToggle:focus-visible{outline:2px solid #38bdf8;outline-offset:3px}
+      body.day #themeToggle{background:rgba(255,255,255,.8);color:#0f2a52;border-color:rgba(15,42,82,.25)}
+      @media (prefers-reduced-motion:reduce){#themeToggle{transition:none}}
     </style>
 </head>
-<body>
+<body class="night">
+    <button id="themeToggle" type="button" title="Switch day / night" aria-label="Switch day / night">☀️ Day</button>
     <button id="copyButton">Copy Server URL</button>
     <script>
         document.getElementById('copyButton').addEventListener('click', function() {
@@ -54,6 +82,28 @@
                 alert('Could not copy text: ', err);
             });
         });
+    </script>
+
+    <script>
+        // Day / night theme (remembered, system preference by default)
+        (function () {
+            var btn = document.getElementById('themeToggle');
+            function apply(t, save) {
+                document.body.classList.toggle('day', t === 'day');
+                document.body.classList.toggle('night', t === 'night');
+                btn.textContent = t === 'day' ? '🌙 Night' : '☀️ Day';
+                if (save) { try { localStorage.setItem('copy-url-theme', t); } catch (e) {} }
+            }
+            var saved = null;
+            try { saved = localStorage.getItem('copy-url-theme'); } catch (e) {}
+            if (saved !== 'day' && saved !== 'night') {
+                saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'day' : 'night';
+            }
+            apply(saved, false);
+            btn.addEventListener('click', function () {
+                apply(document.body.classList.contains('day') ? 'night' : 'day', true);
+            });
+        })();
     </script>
 </body>
 </html>
